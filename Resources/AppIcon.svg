@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- macOS Tahoe / Sequoia Squircle Background Gradient -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172038"/>
+      <stop offset="0.52" stop-color="#0d1324"/>
+      <stop offset="1" stop-color="#070a14"/>
+    </linearGradient>
+
+    <!-- Subtle top rim highlight -->
+    <linearGradient id="rimGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0.45"/>
+      <stop offset="0.3" stop-color="#38bdf8" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#0f172a" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <!-- Top 4K Screen Gradient (Cyan-Blue Glow) -->
+    <linearGradient id="topScreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="0.55" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+
+    <!-- Bottom 4K Screen Gradient (Indigo-Violet Glow) -->
+    <linearGradient id="botScreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="0.55" stop-color="#4338ca"/>
+      <stop offset="1" stop-color="#312e81"/>
+    </linearGradient>
+
+    <!-- Laser Split Line Gradient -->
+    <linearGradient id="splitLaser" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset="0.15" stop-color="#22d3ee" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.85" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Ambient Center Glow -->
+    <radialGradient id="centerGlow" cx="0.5" cy="0.5" r="0.48">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.26"/>
+      <stop offset="0.65" stop-color="#3b82f6" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- macOS Standard Icon Squircle (824x824 centered at 100,100 with rx=172) -->
+  <rect x="100" y="100" width="824" height="824" rx="172" fill="url(#bgGrad)"/>
+  <rect x="103" y="103" width="818" height="818" rx="169" fill="none" stroke="url(#rimGrad)" stroke-width="6"/>
+
+  <!-- Soft Ambient Glow -->
+  <circle cx="512" cy="512" r="390" fill="url(#centerGlow)"/>
+
+  <!-- ================= TOP 4K MONITOR ================= -->
+  <!-- Outer Bezel -->
+  <rect x="216" y="196" width="592" height="278" rx="30" fill="#0b101d" stroke="#64748b" stroke-width="5"/>
+  <!-- Inner 4K Display Panel -->
+  <rect x="232" y="212" width="560" height="246" rx="18" fill="url(#topScreen)"/>
+  <!-- Independent macOS Top Menu Bar inside Top Screen -->
+  <rect x="232" y="212" width="560" height="26" rx="10" fill="#ffffff" fill-opacity="0.24"/>
+  <circle cx="254" cy="225" r="5.5" fill="#ffffff" fill-opacity="0.9"/>
+  <rect x="272" y="221" width="44" height="8" rx="4" fill="#ffffff" fill-opacity="0.75"/>
+  <rect x="726" y="221" width="46" height="8" rx="4" fill="#ffffff" fill-opacity="0.75"/>
+  <!-- Crisp "4K" Badge on Top Screen -->
+  <rect x="444" y="294" width="136" height="68" rx="16" fill="#0f172a" fill-opacity="0.42" stroke="#bae6fd" stroke-opacity="0.55" stroke-width="2.5"/>
+  <text x="512" y="341" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="2">4K</text>
+
+  <!-- ================= PRECISION SPLIT HINGE / LASER ================= -->
+  <!-- Left & Right Folding Hinge Caps -->
+  <rect x="190" y="498" width="32" height="28" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+  <rect x="802" y="498" width="32" height="28" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+  <!-- Glowing Split Beam -->
+  <rect x="150" y="507" width="724" height="10" rx="5" fill="url(#splitLaser)" opacity="0.55"/>
+  <rect x="176" y="509.5" width="672" height="5" rx="2.5" fill="url(#splitLaser)"/>
+
+  <!-- ================= BOTTOM 4K MONITOR ================= -->
+  <!-- Outer Bezel -->
+  <rect x="216" y="550" width="592" height="278" rx="30" fill="#0b101d" stroke="#64748b" stroke-width="5"/>
+  <!-- Inner 4K Display Panel -->
+  <rect x="232" y="566" width="560" height="246" rx="18" fill="url(#botScreen)"/>
+  <!-- Independent macOS Top Menu Bar inside Bottom Screen -->
+  <rect x="232" y="566" width="560" height="26" rx="10" fill="#ffffff" fill-opacity="0.24"/>
+  <circle cx="254" cy="579" r="5.5" fill="#ffffff" fill-opacity="0.9"/>
+  <rect x="272" y="575" width="44" height="8" rx="4" fill="#ffffff" fill-opacity="0.75"/>
+  <rect x="726" y="575" width="46" height="8" rx="4" fill="#ffffff" fill-opacity="0.75"/>
+  <!-- Crisp "4K" Badge on Bottom Screen -->
+  <rect x="444" y="640" width="136" height="68" rx="16" fill="#0f172a" fill-opacity="0.42" stroke="#c7d2fe" stroke-opacity="0.55" stroke-width="2.5"/>
+  <text x="512" y="687" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="2">4K</text>
+  <!-- macOS Floating Dock Pill on Bottom Screen -->
+  <rect x="372" y="776" width="280" height="22" rx="11" fill="#ffffff" fill-opacity="0.28"/>
+  <circle cx="408" cy="787" r="5.5" fill="#38bdf8"/>
+  <circle cx="442" cy="787" r="5.5" fill="#a5b4fc"/>
+  <circle cx="476" cy="787" r="5.5" fill="#34d399"/>
+  <circle cx="512" cy="787" r="5.5" fill="#fbbf24"/>
+  <circle cx="548" cy="787" r="5.5" fill="#f472b6"/>
+  <circle cx="582" cy="787" r="5.5" fill="#e2e8f0"/>
+  <circle cx="616" cy="787" r="5.5" fill="#60a5fa"/>
+</svg>

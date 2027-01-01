@@ -508,9 +508,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func makeMenuBarIcon(active: Bool) -> NSImage {
+        let size = NSSize(width: 18, height: 18)
+        let img = NSImage(size: size, flipped: false) { _ in
+            let topRect = NSRect(x: 2.0, y: 10.0, width: 14.0, height: 6.2)
+            let botRect = NSRect(x: 2.0, y: 1.8, width: 14.0, height: 6.2)
+
+            let topPath = NSBezierPath(roundedRect: topRect, xRadius: 1.6, yRadius: 1.6)
+            let botPath = NSBezierPath(roundedRect: botRect, xRadius: 1.6, yRadius: 1.6)
+            topPath.lineWidth = 1.35
+            botPath.lineWidth = 1.35
+
+            NSColor.black.setStroke()
+            topPath.stroke()
+            botPath.stroke()
+
+            if active {
+                NSColor.black.withAlphaComponent(0.28).setFill()
+                topPath.fill()
+                botPath.fill()
+
+                // Crisp center split beam
+                let splitLine = NSBezierPath()
+                splitLine.move(to: NSPoint(x: 0.8, y: 9.0))
+                splitLine.line(to: NSPoint(x: 17.2, y: 9.0))
+                splitLine.lineWidth = 1.2
+                splitLine.stroke()
+            } else {
+                // Dashed center line in standby mode
+                let splitLine = NSBezierPath()
+                let pattern: [CGFloat] = [2.0, 1.5]
+                splitLine.setLineDash(pattern, count: 2, phase: 0)
+                splitLine.move(to: NSPoint(x: 1.5, y: 9.0))
+                splitLine.line(to: NSPoint(x: 16.5, y: 9.0))
+                splitLine.lineWidth = 1.0
+                splitLine.stroke()
+            }
+            return true
+        }
+        img.isTemplate = true
+        return img
+    }
+
     private func setupStatusBar() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.title = "✂️双4K"
+        statusItem.button?.image = makeMenuBarIcon(active: false)
+        statusItem.button?.imagePosition = .imageLeading
+        statusItem.button?.title = ""
 
         let menu = NSMenu()
         statusMenuItem = NSMenuItem(title: "状态：待命（单块 3840×4320）", action: nil, keyEquivalent: "")
@@ -537,11 +581,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func refreshMenu() {
         if controller.isSplitActive {
-            statusItem.button?.title = "🟢双4K"
+            statusItem.button?.image = makeMenuBarIcon(active: true)
+            statusItem.button?.title = " 2×4K"
             statusMenuItem.title = "状态：已切分为上下 2× 4K (1920×1080 HiDPI)"
             toggleMenuItem.title = "退出切分并恢复原单屏 (⌃⌥⌘Q)"
         } else {
-            statusItem.button?.title = "✂️双4K"
+            statusItem.button?.image = makeMenuBarIcon(active: false)
+            statusItem.button?.title = ""
             let found = controller.findSculptorDisplay() != nil
             statusMenuItem.title = found ? "状态：已识别 Sculptor 3840×4320（待切分）" : "状态：未连接 3840×4320 拼接屏"
             toggleMenuItem.title = "开启上下双 4K 独立显示器 (⌃⌥⌘Q)"

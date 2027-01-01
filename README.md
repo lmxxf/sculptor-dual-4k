@@ -1,6 +1,6 @@
-# sculptor-dual-4k (`SculptorSplit.app`)
+# <img src="Resources/AppIcon.svg" width="96" align="right" alt="SculptorSplit App Icon"> sculptor-dual-4k (`SculptorSplit.app`)
 
-一个编译后仅 **`171 KB`**、零第三方依赖的纯原生 Swift macOS 菜单栏工具：把单根 Type-C 线接入 Mac 时被识别为**单块纵向拼接大屏（物理 `3840 × 4320` / HiDPI 逻辑 `1920 × 2160 @ 60Hz`）**的折叠双屏便携显示器（如雕塑家 `Sculptor` 等上下双 4K 折叠屏），在系统层切分为**上下两个完全独立的原生 `4K` 逻辑显示器（`2 × 3840×2160`，各自 `1920×1080 @ 2x HiDPI @ 60Hz`）**。
+一个编译后仅 **`~175 KB`**、自带原生圆角 `.icns` 图标与自适应明暗菜单栏矢量图标、零第三方依赖的纯原生 Swift macOS 工具：把单根 Type-C 线接入 Mac 时被识别为**单块纵向拼接大屏（物理 `3840 × 4320` / HiDPI 逻辑 `1920 × 2160 @ 60Hz`）**的折叠双屏便携显示器（如雕塑家 `Sculptor` 等上下双 4K 折叠屏），在系统层切分为**上下两个完全独立的原生 `4K` 逻辑显示器（`2 × 3840×2160`，各自 `1920×1080 @ 2x HiDPI @ 60Hz`）**。
 
 ---
 

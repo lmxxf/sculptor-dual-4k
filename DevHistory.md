@@ -24,3 +24,10 @@
   - 开启前先调 `SCShareableContent.getExcludingDesktopWindows` 校验录屏授权，未授权时绝不创建虚拟屏或遮挡屏幕；
   - `4.5s` 双路首帧看门狗：上下两路均收到首帧 `IOSurface` 前不拉起画布，超时自动销毁虚拟屏回退单屏；
   - Carbon 全局免权限热键 `Control + Option + Command + Q` 与 `SIGTERM` 信号优雅回滚。
+
+## 2027-01-01 · `v0.2.0` 原生圆角 `AppIcon.icns` 与菜单栏矢量模板图标
+
+- 新增 `1024×1024` 矢量图标源 `Resources/AppIcon.svg`（macOS 暗夜深蓝圆角底座 + 上下双独立带菜单栏 `4K` 视网膜屏幕 + 中轴激光切分铰链）；
+- `build.sh` 内置纯 AppKit `NSBitmapImageRep` 透明通道光栅化与 `iconutil -c icns` 打包流程，零外部依赖自动生成 `16px ~ 1024px` 全尺寸透明 `AppIcon.icns`；
+- 右上角菜单栏图标从字符 emoji 升级为 `isTemplate = true` 原生 `NSBezierPath` 矢量上下双屏图标（自动适配 macOS 浅色/深色顶栏，待命态虚线铰链、激活态实心发光分割线配 `2×4K` 标识）。
+
