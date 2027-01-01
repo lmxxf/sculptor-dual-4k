@@ -5,6 +5,49 @@ import ScreenCaptureKit
 import Carbon
 import ApplicationServices
 
+private enum L10n {
+    static let isZh: Bool = {
+        guard let first = Locale.preferredLanguages.first else { return false }
+        return first.lowercased().hasPrefix("zh")
+    }()
+
+    static var topDisplayName: String { isZh ? "Sculptor 4K 上屏" : "Sculptor 4K Top" }
+    static var botDisplayName: String { isZh ? "Sculptor 4K 下屏" : "Sculptor 4K Bottom" }
+    static var okButton: String { isZh ? "好" : "OK" }
+    static var noMonitorTitle: String { isZh ? "未检测到 3840×4320 折叠双屏" : "No 3840×4320 Stacked Monitor Detected" }
+    static var noMonitorBody: String {
+        isZh ? "当前未找到纵向拼接模式的便携显示器（1920×2160 @2x）。"
+             : "Could not find a vertically stitched 3840×4320 (1920×2160 @2x) external display."
+    }
+    static var permTitle: String { isZh ? "需要先授予「录屏与系统录音」权限" : "Screen Recording Permission Required" }
+    static func permBody(_ detail: String) -> String {
+        isZh ? "请在「系统设置 → 隐私与安全性 → 录屏与系统录音」中勾选允许 SculptorSplit（授权后重新打开并再次点击菜单栏『开启上下双 4K 独立显示器』即可）。\n\n底层信息：\(detail)"
+             : "Please allow SculptorSplit in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen the app and click Enable Dual 4K Displays again.\n\nDetail: \(detail)"
+    }
+    static var initFailTitle: String { isZh ? "创建虚拟 4K 显示器失败" : "Failed to Create Virtual 4K Displays" }
+    static var statusActive: String {
+        isZh ? "状态：已切分为上下 2× 4K (1920×1080 HiDPI)" : "Status: Active · 2× 4K (1920×1080 HiDPI)"
+    }
+    static var statusReady: String {
+        isZh ? "状态：已识别 Sculptor 3840×4320（待切分）" : "Status: Ready · 3840×4320 Stitched Panel"
+    }
+    static var statusIdle: String {
+        isZh ? "状态：未连接 3840×4320 拼接屏" : "Status: Waiting for 3840×4320 Monitor"
+    }
+    static var menuEnable: String {
+        isZh ? "开启上下双 4K 独立显示器 (⌃⌥⌘Q)" : "Enable Dual 4K Displays (⌃⌥⌘Q)"
+    }
+    static var menuDisable: String {
+        isZh ? "退出切分并恢复原单屏 (⌃⌥⌘Q)" : "Disable Split & Restore Single Screen (⌃⌥⌘Q)"
+    }
+    static var menuRescue: String {
+        isZh ? "把旧窗口归拢到上下双屏" : "Gather Existing Windows to Dual Screens"
+    }
+    static var menuQuit: String {
+        isZh ? "退出 SculptorSplit（恢复单屏）" : "Quit SculptorSplit (Restore Single)"
+    }
+}
+
 final class StreamOutputHandler: NSObject, SCStreamOutput, SCStreamDelegate {
     let targetLayer: CALayer
     let onFirstFrame: () -> Void
@@ -99,7 +142,7 @@ final class SplitController: NSObject {
     func startSplit() {
         guard !isSplitActive, !isTransitioning else { return }
         guard let d0 = findSculptorDisplay() else {
-            showAlert(title: "未检测到 3840×4320 折叠双屏", message: "当前未找到纵向拼接模式的便携显示器（1920×2160 @2x）。")
+            showAlert(title: L10n.noMonitorTitle, message: L10n.noMonitorBody)
             return
         }
 
@@ -112,8 +155,8 @@ final class SplitController: NSObject {
                     self.isTransitioning = false
                     _ = CGRequestScreenCaptureAccess()
                     self.showAlert(
-                        title: "需要先授予「录屏与系统录音」权限",
-                        message: "请在「系统设置 → 隐私与安全性 → 录屏与系统录音」中勾选允许 SculptorSplit（授权后重新打开或再点一次菜单栏『开启双 4K 切分』即可）。\n\n底层信息：\(String(describing: err?.localizedDescription ?? "未授权"))"
+                        title: L10n.permTitle,
+                        message: L10n.permBody(String(describing: err?.localizedDescription ?? "Unauthorized"))
                     )
                     return
                 }
@@ -160,10 +203,10 @@ final class SplitController: NSObject {
     }
 
     private func activateVirtualDisplays(physicalDisplayID d0: CGDirectDisplayID) {
-        guard let top = make4KVirtualDisplay(name: "Sculptor 4K 上屏", productID: 0x4B01, serial: 1),
-              let bot = make4KVirtualDisplay(name: "Sculptor 4K 下屏", productID: 0x4B02, serial: 2) else {
+        guard let top = make4KVirtualDisplay(name: L10n.topDisplayName, productID: 0x4B01, serial: 1),
+              let bot = make4KVirtualDisplay(name: L10n.botDisplayName, productID: 0x4B02, serial: 2) else {
             isTransitioning = false
-            showAlert(title: "创建虚拟 4K 显示器失败", message: "CGVirtualDisplay 初始化返回空。")
+            showAlert(title: L10n.initFailTitle, message: "CGVirtualDisplay returned nil.")
             return
         }
 
@@ -450,7 +493,7 @@ final class SplitController: NSObject {
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = .informational
-        alert.addButton(withTitle: "好")
+        alert.addButton(withTitle: L10n.okButton)
         alert.runModal()
     }
 }
@@ -557,21 +600,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.button?.title = ""
 
         let menu = NSMenu()
-        statusMenuItem = NSMenuItem(title: "状态：待命（单块 3840×4320）", action: nil, keyEquivalent: "")
+        statusMenuItem = NSMenuItem(title: L10n.statusIdle, action: nil, keyEquivalent: "")
         statusMenuItem.isEnabled = false
         menu.addItem(statusMenuItem)
         menu.addItem(.separator())
 
-        toggleMenuItem = NSMenuItem(title: "开启上下双 4K 独立显示器 (⌃⌥⌘Q)", action: #selector(onToggle), keyEquivalent: "")
+        toggleMenuItem = NSMenuItem(title: L10n.menuEnable, action: #selector(onToggle), keyEquivalent: "")
         toggleMenuItem.target = self
         menu.addItem(toggleMenuItem)
 
-        let rescueItem = NSMenuItem(title: "把旧窗口归拢到上下双屏", action: #selector(onRescueWindows), keyEquivalent: "")
+        let rescueItem = NSMenuItem(title: L10n.menuRescue, action: #selector(onRescueWindows), keyEquivalent: "")
         rescueItem.target = self
         menu.addItem(rescueItem)
 
         menu.addItem(.separator())
-        let quitItem = NSMenuItem(title: "退出 SculptorSplit（恢复单屏）", action: #selector(onQuit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: L10n.menuQuit, action: #selector(onQuit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -583,14 +626,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if controller.isSplitActive {
             statusItem.button?.image = makeMenuBarIcon(active: true)
             statusItem.button?.title = " 2×4K"
-            statusMenuItem.title = "状态：已切分为上下 2× 4K (1920×1080 HiDPI)"
-            toggleMenuItem.title = "退出切分并恢复原单屏 (⌃⌥⌘Q)"
+            statusMenuItem.title = L10n.statusActive
+            toggleMenuItem.title = L10n.menuDisable
         } else {
             statusItem.button?.image = makeMenuBarIcon(active: false)
             statusItem.button?.title = ""
             let found = controller.findSculptorDisplay() != nil
-            statusMenuItem.title = found ? "状态：已识别 Sculptor 3840×4320（待切分）" : "状态：未连接 3840×4320 拼接屏"
-            toggleMenuItem.title = "开启上下双 4K 独立显示器 (⌃⌥⌘Q)"
+            statusMenuItem.title = found ? L10n.statusReady : L10n.statusIdle
+            toggleMenuItem.title = L10n.menuEnable
         }
     }
 

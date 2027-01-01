@@ -31,3 +31,9 @@
 - `build.sh` 内置纯 AppKit `NSBitmapImageRep` 透明通道光栅化与 `iconutil -c icns` 打包流程，零外部依赖自动生成 `16px ~ 1024px` 全尺寸透明 `AppIcon.icns`；
 - 右上角菜单栏图标从字符 emoji 升级为 `isTemplate = true` 原生 `NSBezierPath` 矢量上下双屏图标（自动适配 macOS 浅色/深色顶栏，待命态虚线铰链、激活态实心发光分割线配 `2×4K` 标识）。
 
+## 2027-01-01 · `v0.2.1` 中英双语开源门面与界面自动国际化
+
+- GitHub 默认首页 `README.md` 升级为全英文排版（带图标居中头图、Shields 徽章栏、矢量零拷贝架构图 `docs/assets/architecture.svg` 与真机双屏/系统设置实拍图），顶部一键切换至中文版 `README_CN.md`；
+- `SculptorSplit.swift` 新增 `Locale.preferredLanguages` 自动语言检测，英文系统自动展示英文显示器名称与菜单项，中文系统保持原生中文文案。
+
+

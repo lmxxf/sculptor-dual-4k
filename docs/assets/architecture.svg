@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" width="820" height="400" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Noto Sans CJK SC', sans-serif">
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="topGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0284c7"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="botGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#3730a3"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="820" height="400" rx="16" fill="url(#cardBg)" stroke="#334155" stroke-width="1.5"/>
+
+  <text x="32" y="38" font-size="17" font-weight="700" fill="#f8fafc">How SculptorSplit Works — Zero-Copy Virtual Display Overlay (173 KB Native Swift)</text>
+  <text x="32" y="58" font-size="12" fill="#94a3b8">Bypasses macOS USB-C DP-MST limitation on 3840×4320 (1920×2160 @2x) vertically stitched dual-4K monitors</text>
+
+  <!-- Left Panel: WindowServer Coordinate Space -->
+  <rect x="28" y="76" width="440" height="298" rx="12" fill="#0b1120" stroke="#334155" stroke-width="1.2"/>
+  <text x="44" y="100" font-size="13" font-weight="700" fill="#38bdf8">1. macOS WindowServer Topology (CoreGraphics)</text>
+
+  <!-- Virtual Top 4K -->
+  <rect x="46" y="118" width="186" height="96" rx="7" fill="url(#topGrad)" stroke="#7dd3fc" stroke-width="1.5"/>
+  <rect x="48" y="120" width="182" height="15" rx="4" fill="#ffffff" fill-opacity="0.22"/>
+  <text x="56" y="131" font-size="9.2" font-weight="700" fill="#ffffff">Menu Bar · Origin (0, 0)</text>
+  <text x="139" y="160" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">Virtual 4K Top</text>
+  <text x="139" y="178" font-size="10.5" fill="#bae6fd" text-anchor="middle">3840×2160 (1920×1080 @2x)</text>
+  <text x="139" y="195" font-size="9.8" fill="#e0f2fe" text-anchor="middle">CGVirtualDisplay · Primary</text>
+
+  <!-- Virtual Bottom 4K -->
+  <rect x="46" y="218" width="186" height="96" rx="7" fill="url(#botGrad)" stroke="#a5b4fc" stroke-width="1.5"/>
+  <rect x="48" y="220" width="182" height="15" rx="4" fill="#ffffff" fill-opacity="0.22"/>
+  <text x="56" y="231" font-size="9.2" font-weight="700" fill="#ffffff">Menu Bar · Origin (0, 1080)</text>
+  <text x="139" y="259" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">Virtual 4K Bottom</text>
+  <text x="139" y="277" font-size="10.5" fill="#c7d2fe" text-anchor="middle">3840×2160 (1920×1080 @2x)</text>
+  <rect x="94" y="294" width="90" height="11" rx="5.5" fill="#ffffff" fill-opacity="0.28"/>
+  <text x="139" y="302.5" font-size="8.2" font-weight="700" fill="#ffffff" text-anchor="middle">macOS Dock</text>
+
+  <!-- Single-pixel corner touch -->
+  <circle cx="232" cy="118" r="5" fill="#f43f5e"/>
+  <line x1="237" y1="118" x2="262" y2="118" stroke="#f43f5e" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <text x="238" y="110" font-size="9.5" font-weight="700" fill="#fda4af">1-px corner (1920, 0)</text>
+
+  <!-- Parked Physical Canvas -->
+  <rect x="264" y="118" width="186" height="196" rx="7" fill="#1e293b" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text x="357" y="146" font-size="12" font-weight="700" fill="#e2e8f0" text-anchor="middle">Physical Stitched Panel</text>
+  <text x="357" y="164" font-size="10.2" fill="#94a3b8" text-anchor="middle">Parked at (1920, -2160)</text>
+  <text x="357" y="182" font-size="10.2" fill="#94a3b8" text-anchor="middle">3840 × 4320 @ 60Hz</text>
+  <text x="357" y="210" font-size="10" fill="#34d399" text-anchor="middle">· Zero shared edges</text>
+  <text x="357" y="227" font-size="10" fill="#34d399" text-anchor="middle">· 60Hz cursor clamp keeps</text>
+  <text x="357" y="243" font-size="10" fill="#34d399" text-anchor="middle">  pointer inside Virtual 4K</text>
+  <text x="357" y="269" font-size="9.8" fill="#cbd5e1" text-anchor="middle">· Hosts click-through</text>
+  <text x="357" y="285" font-size="9.8" fill="#cbd5e1" text-anchor="middle">  borderless CALayer canvas</text>
+
+  <text x="248" y="352" font-size="10.5" fill="#94a3b8" text-anchor="middle">Instant Rollback Hotkey: Ctrl + Opt + Cmd + Q (0 TCC required)</text>
+
+  <!-- Center Arrow: Zero-Copy IOSurface -->
+  <line x1="474" y1="225" x2="516" y2="225" stroke="#38bdf8" stroke-width="2.4"/>
+  <polygon points="523,225 513,219 513,231" fill="#38bdf8"/>
+  <text x="498" y="202" font-size="9.8" font-weight="700" fill="#7dd3fc" text-anchor="middle">IOSurface</text>
+  <text x="498" y="215" font-size="9.2" fill="#bae6fd" text-anchor="middle">0-Copy</text>
+
+  <!-- Right Panel: Physical Dual-4K Hardware Output -->
+  <rect x="528" y="76" width="264" height="298" rx="12" fill="#0b1120" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="544" y="100" font-size="13" font-weight="700" fill="#34d399">2. Physical Dual-4K Output</text>
+
+  <!-- Upper Physical Half -->
+  <rect x="550" y="116" width="220" height="100" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.6"/>
+  <text x="660" y="146" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">Upper 4K Panel (3840×2160)</text>
+  <text x="660" y="167" font-size="10.2" fill="#bae6fd" text-anchor="middle">SCStream #1 → topLayer.contents</text>
+  <text x="660" y="186" font-size="10" fill="#7dd3fc" text-anchor="middle">1:1 Nearest-Neighbor · 60 FPS</text>
+  <text x="660" y="203" font-size="9.6" fill="#38bdf8" text-anchor="middle">Fullscreen stays inside upper screen</text>
+
+  <!-- Folding Hinge -->
+  <rect x="542" y="220" width="236" height="12" rx="4" fill="#475569"/>
+  <text x="660" y="229" font-size="8.5" font-weight="700" fill="#f8fafc" text-anchor="middle">PHYSICAL FOLDING HINGE (y = 1080)</text>
+
+  <!-- Lower Physical Half -->
+  <rect x="550" y="236" width="220" height="100" rx="6" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.6"/>
+  <text x="660" y="266" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">Lower 4K Panel (3840×2160)</text>
+  <text x="660" y="287" font-size="10.2" fill="#c7d2fe" text-anchor="middle">SCStream #2 → botLayer.contents</text>
+  <text x="660" y="306" font-size="10" fill="#a5b4fc" text-anchor="middle">Independent Menu Bar &amp; Spaces</text>
+  <text x="660" y="323" font-size="9.6" fill="#818cf8" text-anchor="middle">Zero CPU pixel copy on Apple Silicon</text>
+
+  <text x="660" y="356" font-size="10.2" fill="#34d399" text-anchor="middle">4.5s Watchdog · Pre-flight TCC Check</text>
+</svg>

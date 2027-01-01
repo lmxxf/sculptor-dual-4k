@@ -1,48 +1,106 @@
-# <img src="Resources/AppIcon.svg" width="96" align="right" alt="SculptorSplit App Icon"> sculptor-dual-4k (`SculptorSplit.app`)
-
-一个编译后仅 **`~175 KB`**、自带原生圆角 `.icns` 图标与自适应明暗菜单栏矢量图标、零第三方依赖的纯原生 Swift macOS 工具：把单根 Type-C 线接入 Mac 时被识别为**单块纵向拼接大屏（物理 `3840 × 4320` / HiDPI 逻辑 `1920 × 2160 @ 60Hz`）**的折叠双屏便携显示器（如雕塑家 `Sculptor` 等上下双 4K 折叠屏），在系统层切分为**上下两个完全独立的原生 `4K` 逻辑显示器（`2 × 3840×2160`，各自 `1920×1080 @ 2x HiDPI @ 60Hz`）**。
-
----
-
-## 为什么需要它？
-
-1. **苹果阉割了普通 USB-C 的 `DP MST` 菊花链协议**：在 Windows 上单根 Type-C 线可以直拆两块独立扩展屏，但 macOS 原生不支持普通 Type-C `DP MST`（单线输出两路只会变成上下一模一样的复制镜像屏）。
-2. **厂商内置拼接主控的副作用**：为了兼容单线连 Mac，许多双 4K 折叠便携屏在主板内置了纵向硬件拼接模式，把上下两块 `3840 × 2160` 面板拼成一整块 `3840 × 4320`（macOS 下显示为 `1920 × 2160 @ 2x HiDPI`）报给系统——虽然单线能点亮全屏，但菜单栏只在最顶上、Dock 只在最底下，任何窗口一旦最大化或点绿灯全屏就会直接跨越中间的物理铰链折缝。
-3. **免商业软件版本锁与付费墙**：无需安装商业软件或内核驱动，直接调用 macOS 原生框架实现零拷贝切分，兼容 `macOS 14 ~ macOS 26` 全系 Apple Silicon。
-
----
-
-## 核心工作原理
-
-1. **`CoreGraphics` 原生虚拟双 4K 屏（`CGVirtualDisplay`）**：
-   动态创建 `Sculptor 4K 上屏`（坐标 `(0, 0)`，主屏幕）与 `Sculptor 4K 下屏`（坐标 `(0, 1080)`，紧贴上屏正下方），均开启原生 `hiDPI = 1`（物理渲染 `3840 × 2160`、逻辑 UI `1920 × 1080 @ 60Hz`）。每个屏幕拥有独立的 macOS 菜单栏、独立的绿灯全屏空间（Spaces）与标准 `16:9` 窗口最大化边界。
-2. **`ScreenCaptureKit` → `CALayer` 统一内存 `IOSurface` 零拷贝直投**：
-   将原本的 `3840 × 4320` 物理拼接屏对角停靠在 `(1920, -2160)`（仅与上屏右上角单像素点接触，四边天然硬墙防光标误入，辅以 `60Hz` 越界夹紧），并在物理屏上铺设一层穿透鼠标的无边框 `NSWindow`，直接把上下两路 `SCStream` 产出的 GPU `IOSurface` 句柄赋给上下两个半区的 `CALayer.contents`（`magnificationFilter = .nearest`，`1:1` 物理像素点对点扫描输出，无二次缩放模糊）。
-3. **三重防黑屏安全锁**：
-   - **前置录屏权限预检**：未获 macOS「录屏与系统录音」授权前绝不创建虚拟屏或遮挡当前屏幕；
-   - **双路首帧看门狗**：只有上下两路 `3840 × 2160` 画面流均真正送达首帧 `IOSurface` 后才显示投射层，超时 `4.5s` 自动安全回滚单屏；
-   - **全局免权限热键一键恢复**：任何时刻按 **`Control + Option + Command + Q`**（或点右上角菜单栏 `🟢双4K → 退出切分`、或直接拔掉便携屏），1 秒销毁虚拟屏恢复原始单块大屏。
+<div align="center">
+  <img src="Resources/AppIcon.svg" width="116" alt="SculptorSplit Icon" />
+  <h1>SculptorSplit (<code>sculptor-dual-4k</code>)</h1>
+  <p><strong>Split a single-cable <code>3840 × 4320</code> vertically stitched folding portable monitor into TWO true, independent <code>4K</code> Retina displays on macOS.</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Platform-macOS_14%E2%80%9326_(Apple_Silicon)-0284c7?style=flat-square" alt="macOS 14-26" />
+    <img src="https://img.shields.io/badge/Binary_Size-173_KB-10b981?style=flat-square" alt="173 KB" />
+    <img src="https://img.shields.io/badge/Language-100%25_Native_Swift-f97316?style=flat-square" alt="Swift" />
+    <img src="https://img.shields.io/badge/Dependencies-Zero-6366f1?style=flat-square" alt="Zero Dependencies" />
+    <img src="https://img.shields.io/badge/License-MIT-slate?style=flat-square" alt="MIT License" />
+  </p>
+  <p>
+    <strong>English</strong> &nbsp;|&nbsp; <a href="./README_CN.md">简体中文</a>
+  </p>
+</div>
 
 ---
 
-## 编译与安装
+## Why Does This Exist?
 
-仅需系统自带的 Xcode Command Line Tools（`swiftc`）：
+Stacked dual-4K folding portable monitors (such as **Sculptor**, **JSAUX FlipGo Pro**, **EHOMEWEI**, **UPERFECT**, etc.) advertise multiple display modes, yet run into a frustrating hardware-OS wall when plugged into a Mac with a single USB-C cable:
+
+1. **macOS blocks standard USB-C `DisplayPort MST` (Multi-Stream Transport)**: While Windows splits a single USB-C cable into two independent monitors (`A` and `B`), macOS refuses DP-MST over standard USB-C and mirrors both panels unless expensive Thunderbolt controllers or CPU-heavy DisplayLink chips are used.
+2. **The `3840 × 4320` Vertical Stitching Workaround**: To light up both 4K panels over a single cable on Mac, monitor makers embed an internal splicing scaler that reports **one giant `3840 × 4320` vertical monitor (`1920 × 2160 @ 2x HiDPI`)** to macOS. As a result:
+   - You only get **one** macOS Menu Bar at the very top and **one** Dock at the very bottom;
+   - Clicking **Maximize** or the green **Fullscreen** button stretches windows straight across the thick physical folding hinge in the middle.
+3. **No Paywalls, No OS Version Locks**: Commercial utilities either lock virtual-screen splitting behind paid Pro licenses or hardcode aggressive `LSMinimumSystemVersion` checks (e.g., refusing to launch on `macOS 26.0.1`). **`SculptorSplit.app`** solves this in **~450 lines of pure native Swift (`173 KB` binary)** with zero third-party libraries.
+
+<p align="center">
+  <img src="docs/assets/dual-4k-live.jpg" width="76%" alt="Two independent 4K macOS displays with separate Menu Bars running on a single USB-C cable" />
+</p>
+
+---
+
+## How It Works
+
+<p align="center">
+  <img src="docs/assets/architecture.svg" width="100%" alt="SculptorSplit Zero-Copy Virtual Display Architecture" />
+</p>
+
+1. **Two Native User-Space Virtual 4K Displays (`CGVirtualDisplay`)**  
+   Uses the same CoreGraphics virtual display classes powering Apple's own iPad Sidecar—requiring **no kernel extensions (`kext`), no DriverKit, and no paid Apple Developer entitlements**. Creates **Top 4K** at `(0, 0)` (Primary) and **Bottom 4K** at `(0, 1080)`, both running native `3840 × 2160` (`1920 × 1080 @ 2x HiDPI @ 60Hz`) with independent Menu Bars and independent fullscreen Spaces.
+2. **Diagonal Single-Corner Parking `(1920, -2160)`**  
+   The physical `3840 × 4320` stitched panel cannot be disabled in macOS (disabling it turns off the hardware signal). Instead, `SculptorSplit` parks it diagonally at `(1920, -2160)`, touching the active `1920 × 2160` dual-screen workspace at **only a single corner pixel `(1920, 0)`** with zero shared edges, reinforced by a lightweight `60Hz` cursor clamp so your pointer never wanders onto the backing canvas.
+3. **Zero-Copy Unified Memory `IOSurface` Scanout (`ScreenCaptureKit` → `CALayer`)**  
+   Captures both virtual 4K displays at `60 FPS` (with crisp `2x` hardware cursor composited via `showsCursor = true`) and assigns each frame's GPU `IOSurface` directly to two click-through borderless `CALayer` halves (`magnificationFilter = .nearest` for 1:1 pixel-accurate Retina clarity and **0 CPU pixel copying** on Apple Silicon).
+
+<p align="center">
+  <img src="docs/assets/macos-displays.jpg" width="68%" alt="macOS System Settings showing two virtual 4K Retina displays overlaying the physical Sculptor backing panel" />
+</p>
+
+---
+
+## Triple Fail-Safe Anti-Black-Screen Guards
+
+Modifying low-level display arrangements can lock users out if an opaque overlay covers a system permission dialog. `SculptorSplit` enforces three strict invariants:
+
+- **Pre-Flight Screen Recording Check**: Verifies `ScreenCaptureKit` authorization *before* creating virtual displays or opening any overlay window.
+- **4.5-Second Dual-Stream First-Frame Watchdog**: The borderless projection window stays hidden until *both* upper and lower `3840 × 2160` streams deliver their first valid `IOSurface` frame; otherwise it automatically destroys the virtual displays and rolls back to single-screen mode.
+- **Zero-TCC Global Escape Hotkey (`⌃⌥⌘Q`)**: Press **`Control + Option + Command + Q`** at any moment (or unplug the monitor, or click the Menu Bar icon) to tear down both virtual displays and restore the single screen in under 1 second.
+
+---
+
+## Quick Start
+
+### Requirements
+- Apple Silicon Mac (`M1` / `M2` / `M3` / `M4`) running **macOS 14.0 Sonoma or newer** (tested on **macOS 26 Tahoe**)
+- Xcode Command Line Tools (`xcode-select --install`)
+
+### One-Command Build & Install
 
 ```bash
-chmod +x build.sh
+git clone https://github.com/lmxxf/sculptor-dual-4k.git
+cd sculptor-dual-4k
 ./build.sh --install
 open /Applications/SculptorSplit.app
 ```
 
-## 使用步骤
+*(Note: `build.sh` automatically rasterizes `Resources/AppIcon.svg` into a full multi-resolution transparent `AppIcon.icns` via AppKit + `iconutil`, compiles the native `arm64` Swift binary, and ad-hoc signs `/Applications/SculptorSplit.app`.)*
 
-1. 启动后右上角菜单栏会出现 **`✂️双4K`** 图标；
-2. 首次点击 **「开启上下双 4K 独立显示器 (⌃⌥⌘Q)」**，按提示在 `系统设置 → 隐私与安全性 → 录屏与系统录音` 中勾选开启 **`SculptorSplit`**；
-3. 重新打开应用并再次点击 **「开启上下双 4K 独立显示器」**，上下两块屏幕即成为两台独立的 `4K (1920×1080 HiDPI)` 显示器；
-4. *(可选)* 若切分前已打开的旧窗口停留在原画布，点击菜单栏 **「把旧窗口归拢到上下双屏」**（授予辅助功能权限）即可按原上下位置一键平移归位；
-5. 随时按 **`⌃⌥⌘Q`** 或点击菜单即可退回原始 `1920 × 2160` 拼接单屏。
+### Usage
+1. Click the dual-screen icon in the top-right **macOS Menu Bar** and select **Enable Dual 4K Displays (`⌃⌥⌘Q`)**.
+2. On first launch, grant **Screen & System Audio Recording** permission to `SculptorSplit` in **System Settings → Privacy & Security**, then reopen the app and click **Enable Dual 4K Displays** again.
+3. *(Optional)* Click **Gather Existing Windows to Dual Screens** (uses Accessibility permission) to automatically translate previously open windows from the backing panel onto the corresponding upper/lower 4K displays.
+4. Press **`⌃⌥⌘Q`** anytime to toggle back to the native `3840 × 4320` single screen.
+
+---
+
+## Project Structure
+
+```text
+sculptor-dual-4k/
+├── Sources/
+│   ├── CGVirtualDisplayBridge.h   # CoreGraphics virtual display Objective-C runtime bridge
+│   └── SculptorSplit.swift        # Topology, zero-copy IOSurface projection, localized Menu Bar UI & watchdogs
+├── Resources/
+│   ├── AppIcon.svg                # 1024×1024 macOS squircle vector icon source
+│   └── Info.plist                 # LSUIElement menu bar app manifest
+├── build.sh                       # Zero-dependency build, transparent .icns packager & installer
+├── DevHistory.md                  # Engineering log & runtime verification notes
+└── LICENSE                        # MIT License
+```
 
 ## License
 
-MIT
+Released under the [MIT License](./LICENSE).
