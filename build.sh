@@ -79,10 +79,22 @@ echo "[3/4] Ad-hoc signing ${APP_BUNDLE}..."
 codesign --force --deep --sign - "${APP_BUNDLE}"
 
 if [[ "${1:-}" == "--install" ]]; then
+  OLD_CDHASH=""
+  if [[ -d "/Applications/SculptorSplit.app" ]]; then
+    OLD_CDHASH="$(codesign -dvvv "/Applications/SculptorSplit.app" 2>&1 | awk -F= '/^CDHash=/{print $2; exit}' || true)"
+  fi
+  NEW_CDHASH="$(codesign -dvvv "${APP_BUNDLE}" 2>&1 | awk -F= '/^CDHash=/{print $2; exit}' || true)"
+
   echo "[4/4] Installing to /Applications/SculptorSplit.app..."
   rm -rf "/Applications/SculptorSplit.app"
   cp -R "${APP_BUNDLE}" "/Applications/SculptorSplit.app"
   touch "/Applications/SculptorSplit.app"
+
+  if [[ -n "${OLD_CDHASH}" && "${OLD_CDHASH}" != "${NEW_CDHASH}" ]]; then
+    echo "Ad-hoc binary CDHash changed (${OLD_CDHASH} -> ${NEW_CDHASH}); resetting stale TCC ScreenCapture entry..."
+    tccutil reset ScreenCapture com.suzaku.SculptorSplit 2>/dev/null || true
+    tccutil reset Accessibility com.suzaku.SculptorSplit 2>/dev/null || true
+  fi
   echo "Done -> /Applications/SculptorSplit.app"
 else
   echo "[4/4] Build complete -> ${APP_BUNDLE} (pass --install to copy into /Applications)"

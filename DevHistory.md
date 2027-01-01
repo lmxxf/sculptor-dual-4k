@@ -35,5 +35,7 @@
 
 - GitHub 默认首页 `README.md` 升级为全英文排版（带图标居中头图、Shields 徽章栏、矢量零拷贝架构图 `docs/assets/architecture.svg` 与真机双屏/系统设置实拍图），顶部一键切换至中文版 `README_CN.md`；
 - `SculptorSplit.swift` 新增 `Locale.preferredLanguages` 自动语言检测，英文系统自动展示英文显示器名称与菜单项，中文系统保持原生中文文案。
+- `build.sh --install` 新增 `ad-hoc` 签名 `CDHash` 变更检测：覆盖安装重编译版本时自动调用 `tccutil reset` 清理绑定旧 `CDHash` 的过期 TCC 条目，避免系统设置里开关仍显示开启但底层 `tccd` 校验旧指纹拒绝授权的假开关现象。
+
 
 
