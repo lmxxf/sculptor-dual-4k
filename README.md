@@ -26,9 +26,20 @@ Stacked dual-4K folding portable monitors (such as **Sculptor**, **JSAUX FlipGo 
    - Clicking **Maximize** or the green **Fullscreen** button stretches windows straight across the thick physical folding hinge in the middle.
 3. **No Paywalls, No OS Version Locks**: Commercial utilities either lock virtual-screen splitting behind paid Pro licenses or hardcode aggressive `LSMinimumSystemVersion` checks (e.g., refusing to launch on `macOS 26.0.1`). **`SculptorSplit.app`** solves this in **~450 lines of pure native Swift (`173 KB` binary)** with zero third-party libraries.
 
-<p align="center">
-  <img src="docs/assets/dual-4k-live.jpg" width="76%" alt="Two independent 4K macOS displays with separate Menu Bars running on a single USB-C cable" />
-</p>
+<table>
+  <tr>
+    <th width="50%">Before — Default Single <code>3840 × 4320</code> Canvas</th>
+    <th width="50%">After — <code>SculptorSplit</code> Dual Independent <code>4K</code></th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/assets/before-split-hinge.jpg" width="96%" alt="Before: Maximized window sliced across physical folding hinge" /></td>
+    <td align="center"><img src="docs/assets/dual-4k-live.jpg" width="96%" alt="After: Two independent 4K macOS displays with separate Menu Bars" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Only 1 Menu Bar; maximizing slices windows across the physical hinge</sub></td>
+    <td align="center"><sub>2 independent <code>3840×2160</code> Retina displays, each with its own Menu Bar</sub></td>
+  </tr>
+</table>
 
 ---
 

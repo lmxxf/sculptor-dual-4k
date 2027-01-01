@@ -24,9 +24,20 @@
 2. **厂商内置拼接芯片的副作用**：为了单根线点亮两块 4K 面板，显示器主板内置了纵向硬件拼接模式，向 macOS 上报一整块 **`3840 × 4320`（逻辑外观 `1920 × 2160 @ 2x HiDPI`）** 的超长竖屏——整个桌面只有最顶上一条菜单栏和最底下一条程序坞（Dock），任何软件一旦点最大化或绿灯全屏，窗口就会直接跨越中间粗黑的物理铰链折缝。
 3. **告别商业软件付费墙与系统版本锁**：无需购买付费专业版商业工具，也不用担心商业软件在 `Info.plist` 里硬锁 `macOS` 小版本号拒不启动。**`SculptorSplit.app`** 用四百余行纯原生 Swift（编译后仅 **`~175 KB`**，零外部依赖）一步到位解决。
 
-<p align="center">
-  <img src="docs/assets/dual-4k-live.jpg" width="76%" alt="单根 Type-C 线切分后上下两块物理屏各自拥有独立的 macOS 顶部菜单栏" />
-</p>
+<table>
+  <tr>
+    <th width="50%">切分前 — 默认单块 <code>3840 × 4320</code> 合并画布</th>
+    <th width="50%">切分后 — <code>SculptorSplit</code> 上下独立双 <code>4K</code></th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/assets/before-split-hinge.jpg" width="96%" alt="切分前：最大化窗口被中间物理铰链拦腰劈开" /></td>
+    <td align="center"><img src="docs/assets/dual-4k-live.jpg" width="96%" alt="切分后：上下两块屏幕各自拥有独立的 macOS 顶部菜单栏" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>全屏仅 1 条菜单栏，窗口最大化直接跨过中间物理折缝</sub></td>
+    <td align="center"><sub>2 台独立 <code>3840×2160</code> 视网膜屏，各自独立菜单栏与全屏边界</sub></td>
+  </tr>
+</table>
 
 ---
 
